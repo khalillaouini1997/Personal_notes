@@ -1,0 +1,62 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: ptm-mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=ptm
+      - MYSQL_USER=ptm
+      - MYSQL_PASSWORD=ptmpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -prootpass || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ptm-net
+
+  backend:
+    build:
+      context: ./backend/Personal Task Manager
+      dockerfile: Dockerfile
+    container_name: ptm-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SERVER_PORT=8080
+      - DB_URL=jdbc:mysql://db:3306/ptm?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      - DB_USERNAME=ptm
+      - DB_PASSWORD=ptmpass
+      - JWT_SECRET=change_me_secret_key_that_is_at_least_32_characters_long_for_security
+      - JWT_EXPIRATION=86400000
+    ports:
+      - "8080:8080"
+    networks:
+      - ptm-net
+
+  frontend:
+    build:
+      context: ./frontend/personal-task-manager-frontend
+      dockerfile: Dockerfile
+    container_name: ptm-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+    networks:
+      - ptm-net
+
+volumes:
+  db_data:
+
+networks:
+  ptm-net:
+    driver: bridge
+
+

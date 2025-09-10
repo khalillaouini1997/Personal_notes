@@ -1,0 +1,26 @@
+# IDE files
+.idea/
+*.iml
+*.iws
+.project
+.classpath
+.settings/
+
+# Build output
+target/
+build/
+out/
+
+# Dependency caches
+.m2/
+.gradle/
+
+# Log files
+*.log
+
+# Secrets and local configs
+application-local.yml
+
+# OS specific files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,36 @@
+# Server Configuration
+server:
+  port: 8080
+
+# Application Name
+spring:
+  application:
+    name: blog-platform
+
+  # --- PRODUCTION/DEVELOPMENT DATABASE (MySQL) ---
+  datasource:
+    url: jdbc:mysql://localhost:3306/blogdb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driverClassName: com.mysql.cj.jdbc.Driver
+
+  # --- JPA & Hibernate Configuration for MySQL ---
+  jpa:
+    hibernate:
+      # Flyway now manages the schema. Hibernate just validates it.
+      ddl-auto: validate
+    # Show SQL queries in the console for debugging.
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    # IMPORTANT: Specify the MySQL Dialect for Hibernate
+    database-platform: org.hibernate.dialect.MySQLDialect
+
+# We don't need the spring.h2.console section anymore for the main profile
+
+# --- Application Specific Properties ---
+app:
+  jwt:
+    secret-key: "c2VjcmV0LWtleS1mb3ItYmxvZy1wbGF0Zm9ybS13aGljaC1pcy1sb25nLWFuZC1zZWN1cmU="
+    expiration-ms: 3600000
